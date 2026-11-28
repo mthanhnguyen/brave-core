@@ -11,7 +11,6 @@
 #include "brave/browser/brave_search/backup_results_service_impl.h"
 #include "brave/browser/brave_stats/buildflags.h"
 #include "brave/browser/metrics/buildflags/buildflags.h"
-#include "brave/browser/metrics/metrics_reporting_util.h"
 #include "brave/browser/misc_metrics/fingerprint_frequency_metrics.h"
 #include "brave/browser/misc_metrics/process_misc_metrics.h"
 #include "brave/browser/misc_metrics/uptime_monitor_impl.h"
@@ -178,7 +177,7 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
   // map, referrals service, SERP tab helper, Brave Origin service) that
   // remain compiled in even when the stats updater itself is excluded, so
   // it must always be registered.
-  registry->RegisterBooleanPref(kStatsReportingEnabled, true);
+  registry->RegisterBooleanPref(kStatsReportingEnabled, false);
 #if BUILDFLAG(ENABLE_BRAVE_STATS_UPDATER)
   brave_stats::RegisterLocalStatePrefs(registry);
 #endif
@@ -199,7 +198,7 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
 #endif
   registry->SetDefaultPrefValue(
       metrics::prefs::kMetricsReportingEnabled,
-      base::Value(GetDefaultPrefValueForMetricsReporting()));
+      base::Value(false));
 
   p3a::P3AService::RegisterPrefs(registry,
 #if !BUILDFLAG(IS_ANDROID)

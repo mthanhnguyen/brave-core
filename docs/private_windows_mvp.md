@@ -178,15 +178,33 @@ dùng hằng ngày khi chưa có quy trình cập nhật.
 
 ## Trạng thái và bước kế tiếp
 
-Đã hoàn thành phần fork, checkout, ghim nguồn và khảo sát toolchain của chặng 0.
-Chưa hoàn thành chặng 0: bổ sung toolchain và chốt dung lượng cho build.
-Chưa init Chromium, chưa compile, chưa có binary Windows của dự án.
-Các GN args mới là ứng viên; chưa sửa hành vi sản phẩm hoặc xác nhận cách ly.
+Anh Thành đã cho phép build trên F của máy hiện tại, kiểm tra bản đóng gói
+chạy độc lập rồi dọn phần trung gian. Không cần hỏi lại quyền dọn các output
+của Kat sau khi xác nhận bản bàn giao hoạt động; phải kiểm tra đường dẫn thực,
+giữ source/config/bản bàn giao và mọi profile của người dùng.
 
-Bước kế tiếp là bổ sung VS2026/SDK theo yêu cầu đã ghi ở chặng 0,
-kiểm tra dung lượng sau cài rồi mới tải Chromium. Cài toolchain hệ thống cần
-được phép thực thi ngoài sandbox. Nếu dùng máy này, ưu tiên đặt phần cài
-cho phép tùy chỉnh và workspace build trên F; kiểm tra cả phần dùng chung trên C.
+Đã cài VS2026 Build Tools 18.12 trên F, SDK và Debugging Tools 10.0.28000.2270.
+Developer Mode đã bật để tạo symlink; không bật remote debugging/Device Portal.
+Installer trả về thành công, không yêu cầu reboot. Node toàn máy không đổi.
+
+Đã đồng bộ Chromium hạn chế lịch sử và áp patch. Thêm thuộc tính LF cho
+`patches/.repositories.cfg` để tránh lỗi parser khi máy dùng Git autocrlf.
+Hooks đã hoàn tất. Cấu hình gốc sinh được đồ thị build và bắt đầu compile;
+chuyển sang cấu hình Kat tối giản, tận dụng cache để tránh dựng trọn hai bản.
+Đang compile Kat tối giản, chưa có binary engine Kat tự build. Launcher đã qua
+7 kiểm tra quản lý profile; đã xem UI thật. Các kiểm tra này chưa xác nhận
+cách ly cookie/storage của Chromium hoặc khả năng chạy browser độc lập.
+
+Dùng một thư mục output `src/out/Kat`, ưu tiên cấu hình Static không có debug
+symbols/LTO để đóng gói portable đơn giản. Giới hạn 8 job compile và 1 job link
+cho RAM 32 GB. Đây là điều chỉnh từ đề xuất component ban đầu, tránh giữ nhiều
+bộ DLL/output khi mục tiêu hiện tại là một bản bàn giao độc lập.
+
+Sau khi build: lấy runtime dependencies, chép sang thư mục bàn giao trên F,
+tạm làm output build không thể truy cập và kiểm tra với PATH tối giản cùng
+profile QA mới. Chỉ dọn trung gian sau khi kiểm tra này và mở GUI thành công.
+Giữ lại toolchain đã cài, source/lockfile, log kiểm tra và gói Kat; không xóa
+VS/SDK bằng cách xóa thư mục vì chúng có đăng ký với Windows Installer.
 
 ## Nguồn đối chiếu
 

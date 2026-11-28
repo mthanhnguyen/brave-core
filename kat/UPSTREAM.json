@@ -1,0 +1,17 @@
+{
+  "checked_on": "2026-11-28",
+  "upstream": "https://github.com/brave/brave-core.git",
+  "fork": "https://github.com/mthanhnguyen/brave-core.git",
+  "tag": "v1.100.59",
+  "commit": "80c75da68097f674d782368eae87463b89d1720e",
+  "chromium": "158.0.8127.92",
+  "branch": "private/windows-mvp",
+  "tools": {
+    "node": "26.13.1",
+    "node_zip_sha256": "e2edda75bfb089654705cf65a13b58933bfd5f57148e8ebda916f58a2474f1f7",
+    "pnpm": "11.28.11"
+  },
+  "status": "building-minimal",
+  "compiled": false,
+  "product": "Kat"
+}

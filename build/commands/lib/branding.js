@@ -549,6 +549,18 @@ const update = () => {
     )
     removeUnlistedAndroidResources(braveOverwrittenFiles)
   }
+  // Keep generated string sources intact; apply Kat's product name to the build copy.
+  const katStringsPath = path.join(chromeAppDir, 'brave_strings.grd')
+  const katStrings = fs.readFileSync(katStringsPath, 'utf8')
+  const katProductName = /(<message name="IDS_(?:SHORT_)?PRODUCT_NAME"[^>]*>)[\s\S]*?(<\/message>)/g
+  const katNameCount = [...katStrings.matchAll(katProductName)].length
+  if (katNameCount !== 4) {
+    throw new Error(`Expected four Kat product name entries, found ${katNameCount}`)
+  }
+  const katBrandedStrings = katStrings.replace(katProductName, '$1\n            Kat\n          $2')
+  if (katBrandedStrings !== katStrings) {
+    fs.writeFileSync(katStringsPath, katBrandedStrings)
+  }
   Log.progressFinish('update branding')
 }
 

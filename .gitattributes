@@ -44,6 +44,7 @@
 .gitattributes           text eol=lf
 .gitignore               text eol=lf
 .vpython*                text eol=lf linguist-language=protocol-buffer-text-format
+patches/.repositories.cfg text eol=lf
 
 /test/filters/*.filter text eol=lf linguist-language=gitignore
 
