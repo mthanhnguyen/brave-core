@@ -7,6 +7,9 @@ resources outside this repository, go to:
 
 ## Document Index
 
+- [Private Windows MVP](private_windows_mvp.md) Strategy, profile isolation,
+  build prerequisites and validation gates for the experimental fork.
+
 ### Checking Out and Patching
 
 - [Upgrading Chromium](chromium_version_upgrade.md) Upgrading `brave-core` to a

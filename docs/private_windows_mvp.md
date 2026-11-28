@@ -1,0 +1,187 @@
+# Chiến lược thử nghiệm browser riêng tư trên Windows
+
+Ngày bắt đầu: 28/11/2026. Chủ dự án: anh Thành.
+
+## Mục tiêu và phạm vi
+
+Làm bản Windows x64 dựa trên Brave Core: giữ Shields và sandbox,
+giảm các tính năng ngoài nhu cầu, tách dữ liệu giữa các profile.
+Ưu tiên khả năng cập nhật bảo mật trước việc đổi giao diện.
+
+Bản đầu phục vụ thử nghiệm nội bộ. Mục tiêu riêng tư là hạn chế tracker,
+giảm fingerprint và tránh lẫn dữ liệu khi dùng nhiều tài khoản.
+Profile riêng không bảo vệ khỏi phần mềm độc hại chạy cùng tài khoản Windows,
+không đổi IP và không ngăn website liên hệ các tài khoản mà người dùng đăng nhập.
+
+## Các quyết định ban đầu
+
+| Quyết định | Lý do | Khi xem xét lại |
+| --- | --- | --- |
+| Ghim Brave stable theo tag và commit | Tránh thay đổi ngoài kiểm soát | Mỗi lần nâng stable hoặc có bản vá bảo mật |
+| Windows x64 trước | Tập trung kiểm chứng một nền tảng | Sau khi MVP và cập nhật đạt kiểm tra |
+| Một user-data-dir riêng cho mỗi profile | Tách cả dữ liệu profile lẫn Local State giữa các phiên | Khi cần tích hợp giao diện quản lý sâu hơn |
+| Giữ patch ít và tận dụng GN args | Giảm xung đột khi nâng Chromium/Brave | Nếu GN args không đủ đáp ứng |
+| Dựng baseline trước khi tắt tính năng | Có bản đối chứng để truy lỗi | Luôn áp dụng |
+| Cài Node riêng cho dự án | Không ảnh hưởng dự án khác đang dùng Node 24 | Khi môi trường build được chuyển sang máy chuyên dụng |
+
+Không dùng cờ tắt sandbox, tắt kiểm tra chứng chỉ hay mở cổng remote debugging
+trong luồng sử dụng thông thường. Không đặt mật khẩu/token trong tham số lệnh.
+
+## Chặng 0: nguồn và môi trường
+
+Đầu ra: fork, nhánh thử nghiệm, manifest upstream và bảng thiếu công cụ.
+Đọc hướng dẫn trong source đã ghim; wiki nhánh mới chỉ làm tham khảo.
+
+Kết quả kiểm tra ban đầu:
+
+- Fork: <https://github.com/mthanhnguyen/brave-core>.
+- Nhánh local: `private/windows-mvp`.
+- Brave `v1.100.59`, commit `80c75da68097f674d782368eae87463b89d1720e`.
+- Chromium trong `package.json`: `158.0.8127.92`.
+- Windows 11 Pro, i5-14600KF, 14 nhân/20 luồng, RAM khoảng 31,8 GB.
+- Trước checkout: ổ F trống khoảng 190,5 GB; ổ C khoảng 34 GB.
+- Git 2.55 đã có. Node hiện tại 24.14.1 không đạt yêu cầu source.
+- Source yêu cầu Node >=26.13.1 và <27, pnpm >=11.28.11.
+- Đã chuẩn bị Node portable 26.13.1 và pnpm 11.28.11 trong `.tools`
+  ở workspace cha; kiểm tra SHA256 Node theo bản công bố chính thức và chạy
+  xác nhận cả hai phiên bản. Node toàn máy giữ nguyên 24.14.1.
+- Máy có VS2022 17.14; chưa thấy VS2026 qua vswhere.
+- SDK Include hiện thấy 10.0.26100.0; chưa thấy bản yêu cầu 10.0.28000.2270.
+- Truy vấn VS có cả VC Tools x64/x86 và ATL/MFC không trả về instance phù hợp.
+
+Tài liệu Chromium đúng tag yêu cầu VS2026 >=18.0, C++ desktop + ATL/MFC,
+SDK 10.0.28000.2270 và Debugging Tools >=10.0.26100.3323.
+Wiki Brave còn nhắc VS2022; ưu tiên tài liệu Chromium đúng tag cho phần này.
+Phiên bản Debugging Tools thực tế chưa xác nhận.
+
+Chiến lược tài nguyên: build component x64, giới hạn song song phù hợp RAM,
+giữ một cấu hình build trước. Kiểm tra pagefile và dung lượng lại trước init.
+Tài liệu Chromium nêu tối thiểu 100 GB; 190 GB chưa đủ để cam kết build thành công.
+Ngân sách vận hành đề xuất là khoảng 300 GB trống trên ổ build và giữ ít nhất
+20 GB dự phòng trên ổ hệ thống. Đây là mức dự phòng của dự án, không phải
+yêu cầu tối thiểu của upstream. Nếu cần thêm chỗ, chọn ổ/máy build phù hợp;
+không tự dọn dữ liệu dự án khác.
+
+Điều kiện qua chặng: đúng Node/pnpm, VS/SDK, dung lượng và đường dẫn build.
+Chưa chạy init Chromium khi preflight chưa đạt.
+
+## Chặng 1: build gốc có thể lặp lại
+
+1. Dùng Node portable 26.13.1 và pnpm ghim 11.28.11 riêng cho dự án.
+2. Cài bộ công cụ VS2026/SDK còn thiếu, kiểm tra lại VC Tools và ATL/MFC.
+3. Tải dependencies bằng lockfile; chạy init theo script của source đã ghim.
+4. Build component x64 mặc định trước; ghi lệnh, GN args, log và thời gian.
+5. Chạy bằng thư mục dữ liệu thử nghiệm mới, xác nhận mở web HTTPS,
+   tải file, khởi động lại và Shields hoạt động.
+
+Lệnh upstream để đối chiếu trong `src/brave`: `pnpm run init`,
+`pnpm run build Component`, `pnpm start Component`.
+Phải xem help của phiên bản đã cài trước khi thêm các tham số khác.
+
+Điều kiện qua chặng: có binary tự build chạy được và log tái hiện.
+Không coi build qua là xác nhận bảo mật hay đủ điều kiện phân phối.
+
+## Chặng 2: tách profile
+
+Thiết kế đầu: một executable dùng chung, một thư mục user-data-dir riêng
+cho từng UUID profile. Danh mục profile chỉ lưu UUID, tên hiển thị và màu;
+không lưu credential website. Tên do người dùng đặt không trở thành đường dẫn.
+
+Lưu dữ liệu dưới `%LOCALAPPDATA%` của sản phẩm sau khi định danh được chốt.
+Trong thử nghiệm dùng thư mục QA riêng, không đọc/ghi profile Brave cá nhân.
+Mỗi lần mở phải kiểm tra đường dẫn thực nằm trong vùng quản lý; chống path
+traversal, junction và nhầm profile khi process đã chạy. Không mở hai process
+ghi cùng một user-data-dir. Không sao chép cookie hay extension giữa profile.
+
+Đầu tiên làm launcher quản lý profile; tích hợp giao diện trong browser sau
+khi mô hình cách ly đã được kiểm chứng. Đổi màu/tên giúp tránh thao tác nhầm.
+Xóa profile yêu cầu đóng đúng process, xác nhận đúng profile và kiểm tra đường
+dẫn trước khi xóa. Không cung cấp chức năng xóa rộng cả thư mục gốc.
+
+Điều kiện qua chặng: hai profile chạy đồng thời, giữ đăng nhập riêng sau
+khởi động lại và toàn bộ kiểm tra cách ly bên dưới đạt.
+
+## Chặng 3: tối giản có kiểm soát
+
+Giữ Shields, bảo vệ fingerprint, HTTPS, sandbox, site isolation và kiểm tra TLS.
+Đánh giá Safe Browsing riêng: xác nhận key/endpoint, điều khoản sử dụng và
+request thực tế; không tắt âm thầm để đạt chỉ tiêu ít kết nối nền.
+
+Các GN args đã tìm thấy trong source để thử lần lượt sau baseline:
+
+| Nhóm | GN arg dự kiến |
+| --- | --- |
+| Rewards | `enable_brave_rewards=false` |
+| Wallet | `enable_brave_wallet=false` |
+| News | `enable_brave_news=false` |
+| AI Chat | `enable_ai_chat=false` |
+| VPN | `enable_brave_vpn_v1=false`, `enable_brave_vpn_v2=false` |
+
+Thử từng nhóm, chạy GN và build lại, xác nhận UI cùng request nền.
+Sự tồn tại của flag chưa chứng minh tổ hợp các flag build thành công.
+Không đổi cờ `is_brave_origin_branded` để tận dụng thương hiệu sản phẩm khác.
+Sync tạm nằm ngoài phạm vi MVP; vẫn phải kiểm tra không tự kết nối.
+Không tự ghép danh sách feature flag Chromium chưa kiểm chứng.
+
+## Chặng 4: kiểm tra riêng tư và tương thích
+
+Lưu bằng chứng theo phiên bản, cấu hình và mã kiểm tra. Chỉ dùng tài khoản QA.
+
+| Mã | Kiểm tra | Điều kiện đạt |
+| --- | --- | --- |
+| P01 | Đăng nhập A, mở cùng site ở B | B không mang phiên A |
+| P02 | Cookie, localStorage, IndexedDB, Cache Storage, service worker | Dữ liệu A không đọc được từ B |
+| P03 | History, bookmark, mật khẩu, extension và quyền site | Độc lập giữa A/B |
+| P04 | HTTP cache và trạng thái mạng | Server kiểm thử không thấy cache/state A dùng lại ở B |
+| P05 | Đóng/mở lại cả hai profile | Không đổi hoặc trộn dữ liệu |
+| P06 | Xóa A bằng luồng quản lý | B nguyên vẹn; đường dẫn ngoài vùng quản lý bị từ chối |
+| P07 | Cùng profile mở hai lần và crash/restart | Không ghi đồng thời sai hoặc làm hỏng dữ liệu |
+| N01 | Browser rảnh, tab mới, search suggestion, cập nhật filter | Mỗi kết nối nền có mục đích và quyết định giữ/tắt |
+| N02 | Tracker kiểm thử có request được quan sát | Tracker mục tiêu bị chặn; ngoại lệ chỉ đúng site/profile |
+| N03 | Fingerprint giữa phiên/site/profile | Ghi kết quả từng API; không kết luận ẩn danh từ một điểm số |
+| C01 | Đăng nhập, CAPTCHA, WebRTC, tải file, thanh toán thử | Có kết quả và lỗi/ngoại lệ được ghi lại |
+
+Kiểm tra thêm DNS, DoH, WebRTC và proxy ở góc độ rò rỉ thông tin.
+Chỉ quảng bá tính năng đã có bằng chứng. Không lấy số tracker trên UI làm
+bằng chứng duy nhất. Thư mục Downloads/chung, clipboard và IP là tài nguyên
+Windows/mạng có thể dùng chung, cần thể hiện đúng giới hạn cho người dùng.
+
+## Chặng 5: chứng minh khả năng duy trì và đóng gói
+
+Trước khi phân phối, nâng thử lên một bản stable mới và chạy lại P01–P07,
+N01–N03, C01. Ghi thời gian rebase, số xung đột và thay đổi GN args.
+Nếu cập nhật quá tốn công, giảm patch hoặc thu hẹp tính năng trước phát hành.
+
+Dùng tên/logo, app ID, install path và kênh cập nhật của sản phẩm riêng.
+Giữ ghi nhận MPL và giấy phép thành phần bên thứ ba; cung cấp source tương ứng
+cho người nhận binary theo giấy phép. Không tái sử dụng key dịch vụ Brave.
+Tạo quy trình build/ký mã/phát hành, kiểm tra tính toàn vẹn bản cập nhật và
+chính sách rollback tương thích dữ liệu. Không rollback binary trên profile
+đã nâng cấp nếu chưa kiểm chứng tương thích.
+
+Mục tiêu vận hành đề xuất: theo dõi bản vá mỗi ngày làm việc, đánh giá bản vá
+nghiêm trọng trong 24 giờ; đây là mục tiêu cần đo thực tế, chưa phải cam kết.
+MVP không có auto-update chỉ dùng QA có thời hạn, không bàn giao như browser
+dùng hằng ngày khi chưa có quy trình cập nhật.
+
+## Trạng thái và bước kế tiếp
+
+Đã hoàn thành phần fork, checkout, ghim nguồn và khảo sát toolchain của chặng 0.
+Chưa hoàn thành chặng 0: bổ sung toolchain và chốt dung lượng cho build.
+Chưa init Chromium, chưa compile, chưa có binary Windows của dự án.
+Các GN args mới là ứng viên; chưa sửa hành vi sản phẩm hoặc xác nhận cách ly.
+
+Bước kế tiếp là bổ sung VS2026/SDK theo yêu cầu đã ghi ở chặng 0,
+kiểm tra dung lượng sau cài rồi mới tải Chromium. Cài toolchain hệ thống cần
+được phép thực thi ngoài sandbox. Nếu dùng máy này, ưu tiên đặt phần cài
+cho phép tùy chỉnh và workspace build trên F; kiểm tra cả phần dùng chung trên C.
+
+## Nguồn đối chiếu
+
+- [Source đã ghim](https://github.com/brave/brave-core/tree/v1.100.59).
+- [Manifest Node/pnpm/Chromium](https://github.com/brave/brave-core/blob/v1.100.59/package.json).
+- [Chromium Windows đúng tag](https://chromium.googlesource.com/chromium/src/+/158.0.8127.92/docs/windows_build_instructions.md).
+- [Wiki môi trường Windows](https://github.com/brave/brave-browser/wiki/Windows-Development-Environment).
+- [Cấu hình dịch vụ](https://github.com/brave/brave-browser/wiki/Build-configuration).
+- [Thư mục dữ liệu Chromium](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/user_data_dir.md).
+- [Giấy phép](../LICENSE).
