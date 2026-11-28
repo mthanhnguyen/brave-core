@@ -1,5 +1,5 @@
 param([ValidateSet('Baseline', 'Minimal')][string]$Stage = 'Baseline', [switch]$IncludeInstallerTests,
-    [ValidateRange(1,8)][int]$Jobs = 6)
+    [ValidateRange(1,8)][int]$Jobs = 2)
 $ErrorActionPreference = 'Stop'
 $katWorkspace = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
 . (Join-Path $PSScriptRoot 'Enter-BuildEnv.ps1')

@@ -197,12 +197,16 @@ cách ly cookie/storage của Chromium hoặc khả năng chạy browser độc 
 
 Dùng một thư mục output `src/out/Kat`, ưu tiên cấu hình Static không có debug
 symbols/LTO để đóng gói portable đơn giản. Giới hạn trực tiếp Siso bằng
-`SISO_LIMITS=local=6` và 1 job link cho RAM 32 GB. Tham số `--ninja j` của Brave
+`SISO_LIMITS=local=2` và 1 job link trên máy RAM 32 GB đang chia sẻ với các
+ứng dụng khác. Tham số `--ninja j` của Brave
 không được chuyển thành giới hạn Siso khi remote execution tắt; lượt đầu đã
 chạm giới hạn commit memory và compiler OOM, vì vậy phải áp giới hạn qua env.
-Runner cho phép chọn 1–8 job, mặc định 6. Lượt tiếp tục có thể dùng 8 khi
-máy đã trống thêm bộ nhớ; theo dõi cả RAM vật lý và commit memory, giảm lại
-nếu headroom thấp. Giới hạn link vẫn là 1.
+Runner cho phép chọn 1–8 job, mặc định 2. Khi đã dừng build để đo, hệ thống
+vẫn dùng khoảng 29/40 GB commit memory. Các lượt 8, 6 rồi 4 job đã bị bộ giám
+sát chủ động dừng khi phần commit còn lại xuống dưới 1,5 GB; đây là dừng
+phòng thiếu bộ nhớ, giữ cache để tiếp tục. Chỉ tăng job sau khi đo phần commit
+còn trống và đỉnh sử dụng của các file lớn, không chỉ nhìn RAM vật lý.
+Giới hạn link vẫn là 1; giữ các ứng dụng khác của người dùng.
 Đây là điều chỉnh từ đề xuất component ban đầu, tránh giữ nhiều
 bộ DLL/output khi mục tiêu hiện tại là một bản bàn giao độc lập.
 
