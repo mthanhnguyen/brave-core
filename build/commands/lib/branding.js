@@ -552,14 +552,70 @@ const update = () => {
   // Keep generated string sources intact; apply Kat's product name to the build copy.
   const katStringsPath = path.join(chromeAppDir, 'brave_strings.grd')
   const katStrings = fs.readFileSync(katStringsPath, 'utf8')
-  const katProductName = /(<message name="IDS_(?:SHORT_)?PRODUCT_NAME"[^>]*>)[\s\S]*?(<\/message>)/g
+  const katProductName =
+    /(<message name="IDS_(?:SHORT_)?PRODUCT_NAME"[^>]*>)[\s\S]*?(<\/message>)/g
   const katNameCount = [...katStrings.matchAll(katProductName)].length
   if (katNameCount !== 4) {
-    throw new Error(`Expected four Kat product name entries, found ${katNameCount}`)
+    throw new Error(
+      `Expected four Kat product name entries, found ${katNameCount}`,
+    )
   }
-  const katBrandedStrings = katStrings.replace(katProductName, '$1\n            Kat\n          $2')
+  const katBrandedStrings = katStrings.replace(
+    katProductName,
+    '$1\n            Kat\n          $2',
+  )
   if (katBrandedStrings !== katStrings) {
     fs.writeFileSync(katStringsPath, katBrandedStrings)
+  }
+  // Product identity also appears in dedicated messages. Keep service names,
+  // feature names and legal attribution from upstream intact.
+  const katUiIdentityIds = new Set([
+    'IDS_BROWSER_WINDOW_TITLE_FORMAT',
+    'IDS_CAPTIVE_PORTAL_BROWSER_WINDOW_TITLE_FORMAT',
+    'IDS_ACCNAME_APP',
+    'IDS_APPMENU_TOOLTIP',
+    'IDS_APPMENU_TOOLTIP_UPDATE_AVAILABLE',
+    'IDS_APPMENU_TOOLTIP_ALERT',
+    'IDS_APP_MENU_TOOLTIP_DEFAULT_PROMPT',
+    'IDS_APP_MENU_PRODUCT_NAME',
+    'IDS_APP_MENU_YOUR_CHROME_HEADER',
+    'IDS_ABOUT',
+    'IDS_SETTINGS_ABOUT_PROGRAM',
+    'IDS_RELAUNCH_CONFIRMATION_DIALOG_TITLE',
+  ])
+  for (const [fileName, requiredIds] of [
+    [
+      'brave_strings.grd',
+      ['IDS_BROWSER_WINDOW_TITLE_FORMAT', 'IDS_ACCNAME_APP', 'IDS_ABOUT'],
+    ],
+    [
+      'settings_brave_strings.grdp',
+      [
+        'IDS_SETTINGS_DEFAULT_BROWSER_MAKE_DEFAULT',
+        'IDS_SETTINGS_ABOUT_PROGRAM',
+      ],
+    ],
+  ]) {
+    const uiPath = path.join(chromeAppDir, fileName)
+    const original = fs.readFileSync(uiPath, 'utf8')
+    const seen = new Set()
+    const branded = original.replace(
+      /(<message name="([^"]+)"[^>]*>)([\s\S]*?)(<\/message>)/g,
+      (message, opening, id, body, closing) => {
+        if (
+          !katUiIdentityIds.has(id)
+          && !id.startsWith('IDS_SETTINGS_DEFAULT_BROWSER_')
+        ) {
+          return message
+        }
+        seen.add(id)
+        return opening + body.replace(/\bBrave(?: Origin)?\b/g, 'Kat') + closing
+      },
+    )
+    for (const id of requiredIds) {
+      if (!seen.has(id)) throw new Error(`Missing Kat identity message: ${id}`)
+    }
+    if (branded !== original) fs.writeFileSync(uiPath, branded)
   }
   Log.progressFinish('update branding')
 }
