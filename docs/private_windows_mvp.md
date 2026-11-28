@@ -200,6 +200,9 @@ symbols/LTO để đóng gói portable đơn giản. Giới hạn trực tiếp 
 `SISO_LIMITS=local=6` và 1 job link cho RAM 32 GB. Tham số `--ninja j` của Brave
 không được chuyển thành giới hạn Siso khi remote execution tắt; lượt đầu đã
 chạm giới hạn commit memory và compiler OOM, vì vậy phải áp giới hạn qua env.
+Runner cho phép chọn 1–8 job, mặc định 6. Lượt tiếp tục có thể dùng 8 khi
+máy đã trống thêm bộ nhớ; theo dõi cả RAM vật lý và commit memory, giảm lại
+nếu headroom thấp. Giới hạn link vẫn là 1.
 Đây là điều chỉnh từ đề xuất component ban đầu, tránh giữ nhiều
 bộ DLL/output khi mục tiêu hiện tại là một bản bàn giao độc lập.
 
