@@ -196,12 +196,16 @@ chuyển sang cấu hình Kat tối giản, tận dụng cache để tránh dự
 cách ly cookie/storage của Chromium hoặc khả năng chạy browser độc lập.
 
 Dùng một thư mục output `src/out/Kat`, ưu tiên cấu hình Static không có debug
-symbols/LTO để đóng gói portable đơn giản. Giới hạn 8 job compile và 1 job link
-cho RAM 32 GB. Đây là điều chỉnh từ đề xuất component ban đầu, tránh giữ nhiều
+symbols/LTO để đóng gói portable đơn giản. Giới hạn trực tiếp Siso bằng
+`SISO_LIMITS=local=6` và 1 job link cho RAM 32 GB. Tham số `--ninja j` của Brave
+không được chuyển thành giới hạn Siso khi remote execution tắt; lượt đầu đã
+chạm giới hạn commit memory và compiler OOM, vì vậy phải áp giới hạn qua env.
+Đây là điều chỉnh từ đề xuất component ban đầu, tránh giữ nhiều
 bộ DLL/output khi mục tiêu hiện tại là một bản bàn giao độc lập.
 
-Sau khi build: lấy runtime dependencies, chép sang thư mục bàn giao trên F,
-tạm làm output build không thể truy cập và kiểm tra với PATH tối giản cùng
+Sau khi build: dùng danh mục runtime của `chrome.release`, chép sang thư mục
+bàn giao riêng trên F; tạm đổi tên toàn bộ `src` (gồm source và output) để
+không thể truy cập đường dẫn build cũ, kiểm tra với PATH tối giản cùng
 profile QA mới. Chỉ dọn trung gian sau khi kiểm tra này và mở GUI thành công.
 Giữ lại toolchain đã cài, source/lockfile, log kiểm tra và gói Kat; không xóa
 VS/SDK bằng cách xóa thư mục vì chúng có đăng ký với Windows Installer.
