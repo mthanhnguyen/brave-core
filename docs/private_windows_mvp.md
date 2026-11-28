@@ -1,6 +1,11 @@
-# Chiến lược thử nghiệm browser riêng tư trên Windows
+# Kat — chiến lược thử nghiệm browser riêng tư trên Windows
 
 Ngày bắt đầu: 28/11/2026. Chủ dự án: anh Thành.
+
+Tên sản phẩm: **Kat** (anh Thành chốt ngày 28/11/2026).
+Biểu tượng: mèo cách điệu, đường nét rõ ở kích thước taskbar;
+xây dựng nhận diện riêng. Xem [định hướng nhận diện](kat_brand.md).
+Tên thư mục và repo hiện giữ nguyên trong giai đoạn dựng baseline.
 
 ## Mục tiêu và phạm vi
 
@@ -57,10 +62,15 @@ Phiên bản Debugging Tools thực tế chưa xác nhận.
 Chiến lược tài nguyên: build component x64, giới hạn song song phù hợp RAM,
 giữ một cấu hình build trước. Kiểm tra pagefile và dung lượng lại trước init.
 Tài liệu Chromium nêu tối thiểu 100 GB; 190 GB chưa đủ để cam kết build thành công.
-Ngân sách vận hành đề xuất là khoảng 300 GB trống trên ổ build và giữ ít nhất
-20 GB dự phòng trên ổ hệ thống. Đây là mức dự phòng của dự án, không phải
-yêu cầu tối thiểu của upstream. Nếu cần thêm chỗ, chọn ổ/máy build phù hợp;
-không tự dọn dữ liệu dự án khác.
+Mốc 300 GB là ngân sách có dư địa cho phát triển, không phải điều kiện bắt buộc
+hay số đo của Kat. Với khoảng 188 GB còn lại sau chuẩn bị source/công cụ,
+có thể đánh giá thử một cấu hình gọn sau khi bổ sung VS/SDK: giảm symbol level
+(đổi lại mất một phần khả năng debug), chỉ build browser và các test mục tiêu,
+giữ một thư mục output, chọn cách sync hạn chế lịch sử nếu công cụ Brave hỗ trợ.
+Component build giúp giảm thời gian link lặp lại, không bảo đảm ít dung lượng hơn.
+Đo source/dependencies, toolchain, output và cache qua từng chặng trước khi
+quyết định cần thêm ổ. Giữ dự phòng cho hệ thống và dừng tác vụ mới khi phần
+trống không đủ ngân sách còn lại; không tự xóa cache/output hay dữ liệu khác.
 
 Điều kiện qua chặng: đúng Node/pnpm, VS/SDK, dung lượng và đường dẫn build.
 Chưa chạy init Chromium khi preflight chưa đạt.
@@ -153,6 +163,8 @@ N01–N03, C01. Ghi thời gian rebase, số xung đột và thay đổi GN args
 Nếu cập nhật quá tốn công, giảm patch hoặc thu hẹp tính năng trước phát hành.
 
 Dùng tên/logo, app ID, install path và kênh cập nhật của sản phẩm riêng.
+Tên hiển thị mục tiêu là Kat. App ID, bộ cài và mọi vị trí branding cần được
+kiểm kê trước khi sửa; concept logo chưa đồng nghĩa đã tích hợp vào executable.
 Giữ ghi nhận MPL và giấy phép thành phần bên thứ ba; cung cấp source tương ứng
 cho người nhận binary theo giấy phép. Không tái sử dụng key dịch vụ Brave.
 Tạo quy trình build/ký mã/phát hành, kiểm tra tính toàn vẹn bản cập nhật và

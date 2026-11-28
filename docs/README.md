@@ -9,6 +9,7 @@ resources outside this repository, go to:
 
 - [Private Windows MVP](private_windows_mvp.md) Strategy, profile isolation,
   build prerequisites and validation gates for the experimental fork.
+- [Kat branding](kat_brand.md) Product name and browser icon direction.
 
 ### Checking Out and Patching
 

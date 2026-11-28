@@ -1,0 +1,6 @@
+Tool: built-in image_gen.imagegen
+Date: 2026-11-28
+transparent_background: true
+Status: initial concept, not integrated into Windows executable
+
+Use case: logo-brand. Asset type: Windows desktop browser application icon, square composition, transparent background. Create a polished original emblem for a privacy-focused web browser named Kat. The subject is a stylized cat, expressed through a bold compact silhouette, two recognizable pointed ears, a confident simple feline face and flowing geometric forms. It should feel trustworthy, alert, elegant and approachable, with the professional visual clarity of established animal browser icons. Make a completely original identity: do not reproduce Brave's lion/shield or Firefox's fox/globe arrangement. Favor a small number of broad shapes, crisp edges, strong negative space, restrained dimensional color gradients, and a distinctive coherent color treatment. Optimize visual readability at Windows taskbar sizes 16, 24, 32 and 48 pixels, avoiding fine whiskers, tiny facial details or thin lines. Single centered icon only, nearly fills canvas with about 10 percent transparent padding. No wordmark, no letters, no text, no mockup, no presentation board, no background tile, no shadow outside the emblem. The background must be truly transparent. Deliver a beautiful final icon concept, not a sketch.
