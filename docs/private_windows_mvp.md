@@ -191,9 +191,39 @@ Installer trả về thành công, không yêu cầu reboot. Node toàn máy kh�
 `patches/.repositories.cfg` để tránh lỗi parser khi máy dùng Git autocrlf.
 Hooks đã hoàn tất. Cấu hình gốc sinh được đồ thị build và bắt đầu compile;
 chuyển sang cấu hình Kat tối giản, tận dụng cache để tránh dựng trọn hai bản.
-Đang compile Kat tối giản, chưa có binary engine Kat tự build. Launcher đã qua
-7 kiểm tra quản lý profile; đã xem UI thật. Các kiểm tra này chưa xác nhận
-cách ly cookie/storage của Chromium hoặc khả năng chạy browser độc lập.
+Ngày 29/11/2026 đã build thành công bản Kat Windows x64 tối giản từ commit
+`c7775617b162f6949fb749b525549a47676c1a03`, engine `158.1.100.0`, launcher
+`0.1.0-preview`. Tên cửa sổ, menu ứng dụng, nhãn trình duyệt mặc định và icon
+mèo đã được kiểm tra trên giao diện Windows của bản đóng gói.
+
+Kết quả đã có bằng chứng:
+
+- 7 kiểm tra launcher và 84 kiểm tra native Windows installer/identity đạt.
+- 8 lượt kiểm tra browser thật xác nhận cookie, localStorage, IndexedDB,
+  Cache Storage và đăng ký service worker tách riêng giữa hai user-data-dir,
+  giữ dữ liệu sau khởi động lại và khi hai profile chạy đồng thời.
+- Toàn bộ `src`, gồm output build, đã tạm ẩn trong lúc kiểm tra bundle với
+  PATH tối giản. Launcher mở đúng engine trong bundle; HTTPS, Settings và
+  panel Shields mở được, Shields hiển thị bật. Source đã khôi phục sau kiểm tra.
+- Sau khi dọn output và cache build, chạy lại 8 lượt kiểm tra profile đạt.
+
+Bằng chứng nằm trong `logs` của workspace và `standalone-verification.json`
+trong bundle. Không suy ra hiệu quả chặn tracker, khả năng chống fingerprint
+hay ẩn danh từ việc panel Shields mở được. Chưa hoàn tất các mục kiểm tra
+history/bookmark/password/extension, lưu lượng nền, DNS/WebRTC và tương thích
+website trong bảng chặng 4. Bản preview chưa ký mã, chưa có tự động cập nhật;
+một số tên tính năng/dịch vụ upstream vẫn còn trong giao diện.
+
+Đã dọn `src/out/Kat`, crashreports, `src/brave/node_modules` và cache/temp
+riêng của dự án, thu hồi khoảng 16,8 GiB theo chênh lệch dung lượng ổ F.
+Giữ source/Git, log, profile, VS/SDK và Node/pnpm riêng. Build lần sau cần
+cài lại dependencies từ lockfile và tạo lại output. Bundle cuối nằm ngoài
+workspace tại `outputs/kat-windows-2026-11-29/Kat`; mở `Kat.exe` và giữ thư mục
+`Application` bên cạnh. Dữ liệu người dùng nằm ở `%LOCALAPPDATA%\Kat`.
+
+Chặng tiếp theo: kiểm tra lưu lượng nền và tracker có quan sát request,
+hoàn tất ma trận profile, rồi thử nâng upstream trước khi triển khai cập nhật
+được ký. Không coi bản preview này là hoàn tất chiến lược bảo mật dài hạn.
 
 Dùng một thư mục output `src/out/Kat`, ưu tiên cấu hình Static không có debug
 symbols/LTO để đóng gói portable đơn giản. Giới hạn trực tiếp Siso bằng
@@ -210,7 +240,7 @@ Giới hạn link vẫn là 1; giữ các ứng dụng khác của người dùn
 Đây là điều chỉnh từ đề xuất component ban đầu, tránh giữ nhiều
 bộ DLL/output khi mục tiêu hiện tại là một bản bàn giao độc lập.
 
-Sau khi build: dùng danh mục runtime của `chrome.release`, chép sang thư mục
+Quy trình đóng gói đã dùng danh mục runtime của `chrome.release`, chép sang thư mục
 bàn giao riêng trên F; tạm đổi tên toàn bộ `src` (gồm source và output) để
 không thể truy cập đường dẫn build cũ, kiểm tra với PATH tối giản cùng
 profile QA mới. Chỉ dọn trung gian sau khi kiểm tra này và mở GUI thành công.
