@@ -11,7 +11,8 @@ pipe, a stripped system PATH and disposable profile directories. It adds no
 sandbox-disabling or certificate-bypass flags and waits for actual asynchronous
 storage operations to complete before restarting each browser process.
 
-Six visits cover persistent cookies, localStorage, IndexedDB and Cache Storage:
-write A, read fresh B, reopen A, write B, reopen A, reopen B. The cookie has an
+Eight visits cover persistent cookies, localStorage, IndexedDB, Cache Storage
+and service worker registrations: write A, read fresh B, reopen A, write B,
+reopen A, reopen B, then open A and B simultaneously. The cookie has an
 explicit lifetime so reopening tests persistent storage rather than restoration
 of session cookies. This is a functional separation test, not a security audit.

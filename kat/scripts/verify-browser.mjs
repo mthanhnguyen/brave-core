@@ -37,13 +37,23 @@ const page = `<!doctype html><meta charset="utf-8"><pre id="result">RUNNING</pre
   const cache = await caches.open('katqa');
   if (label) await cache.put('/sentinel', new Response(label));
   const cached = await cache.match('/sentinel');
+  if (label) {
+    await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+  }
+  const workers = await navigator.serviceWorker.getRegistrations();
   document.getElementById('result').textContent = JSON.stringify({
     cookie: document.cookie, local: localStorage.getItem('katqa'), indexed,
-    cache: cached ? await cached.text() : null
+    cache: cached ? await cached.text() : null, serviceWorkers: workers.length
   });
 })().catch(error => document.getElementById('result').textContent = 'ERROR:' + error.message);
 </script>`;
-const server = http.createServer((_req, res) => {
+const server = http.createServer((req, res) => {
+  if (req.url === '/sw.js') {
+    res.writeHead(200, { 'Content-Type': 'application/javascript', 'Cache-Control': 'no-store' });
+    res.end("self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));");
+    return;
+  }
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(page);
 });
@@ -81,6 +91,7 @@ function expectLabel(result, expected) {
   assert.equal(result.indexed, expected);
   assert.equal(result.cache, expected);
   assert.equal(result.cookie, expected ? 'katqa=' + expected : '');
+  assert.equal(result.serviceWorkers, expected ? 1 : 0);
 }
 
 try {
@@ -90,12 +101,17 @@ try {
   expectLabel(await visit('B', '?write=B', '04-write-B'), 'B');
   expectLabel(await visit('A', '', '05-read-A-again'), 'A');
   expectLabel(await visit('B', '', '06-restart-B'), 'B');
+  const simultaneous = await Promise.all([
+    visit('A', '', '07-concurrent-A'), visit('B', '', '08-concurrent-B')
+  ]);
+  expectLabel(simultaneous[0], 'A');
+  expectLabel(simultaneous[1], 'B');
   await fs.writeFile(path.join(evidence, 'result.json'), JSON.stringify({
     passed: true, engine, bundle, cwd: bundle, strippedPath: true,
     sandboxDisabled: false, tests: results,
-    scope: 'Cookie, localStorage, IndexedDB and Cache Storage separation and persistence; not an anonymity audit.'
+    scope: 'Cookie, localStorage, IndexedDB, Cache Storage and service worker separation and persistence, including simultaneous processes; not an anonymity audit.'
   }, null, 2));
-  console.log('PASS: independent engine starts with stripped PATH; two QA profiles keep cookie/localStorage/IndexedDB/Cache Storage separate across restarts.');
+  console.log('PASS: packaged engine starts with stripped PATH; two QA profiles keep cookie/localStorage/IndexedDB/Cache Storage/service workers separate across restarts and simultaneous processes.');
   console.log(evidence);
 } catch (error) {
   await fs.writeFile(path.join(evidence, 'result.json'), JSON.stringify({ passed: false, error: String(error), tests: results }, null, 2));
