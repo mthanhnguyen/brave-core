@@ -8,8 +8,17 @@ using System.Linq;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
 using System.Runtime.InteropServices;
+using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
+
+[assembly: AssemblyTitle("Kat")]
+[assembly: AssemblyProduct("Kat")]
+[assembly: AssemblyCompany("Kat")]
+[assembly: AssemblyDescription("Kat Windows profile launcher")]
+[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyFileVersion("0.1.0.0")]
+[assembly: AssemblyInformationalVersion("0.1.0-preview")]
 
 [DataContract]
 sealed class KatProfile {
