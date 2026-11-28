@@ -19,7 +19,7 @@ const results = [];
 const page = `<!doctype html><meta charset="utf-8"><pre id="result">RUNNING</pre><script>
 (async () => {
   const label = new URL(location.href).searchParams.get('write');
-  if (label) { document.cookie = 'katqa=' + label + '; path=/; SameSite=Lax'; localStorage.setItem('katqa', label); }
+  if (label) { document.cookie = 'katqa=' + label + '; path=/; SameSite=Lax; Max-Age=86400'; localStorage.setItem('katqa', label); }
   const db = await new Promise((resolve, reject) => {
     const req = indexedDB.open('katqa', 1);
     req.onupgradeneeded = () => req.result.createObjectStore('kv');

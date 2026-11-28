@@ -8,6 +8,14 @@ if ($bundle.StartsWith($katWorkspace + [IO.Path]::DirectorySeparatorChar, [Strin
 }
 if (Test-Path -LiteralPath $bundle) { throw 'Bundle destination already exists; choose a fresh directory.' }
 $engine = Join-Path $buildRoot 'brave.exe'
+$sourceRoot = Join-Path $katWorkspace 'src/brave'
+$sourceCommit = git -C $sourceRoot rev-parse HEAD
+if ($LASTEXITCODE -ne 0) { throw 'Cannot identify source commit.' }
+if (git -C $sourceRoot status --porcelain) { throw 'Commit Kat source changes before packaging.' }
+$credits = Join-Path $buildRoot 'gen/components/resources/about_credits.html'
+if (-not (Test-Path -LiteralPath $credits) -or (Get-Item -LiteralPath $credits).Length -lt 10000) {
+    throw 'Build with generate_about_credits=true before packaging.'
+}
 $required = @('brave.exe','chrome.dll','chrome_elf.dll','icudtl.dat','resources.pak','brave_resources.pak','locales/en-US.pak')
 foreach ($relative in $required) {
     if (-not (Test-Path -LiteralPath (Join-Path $buildRoot $relative) -PathType Leaf)) { throw "Missing runtime file: $relative" }
@@ -51,9 +59,10 @@ Copy-Item -LiteralPath (Join-Path $katWorkspace '.tools/qa-launcher/Kat.exe') -D
 Copy-Item -LiteralPath (Join-Path $katWorkspace 'src/brave/resources/kat/kat.ico') -Destination (Join-Path $bundle 'Kat.ico')
 Copy-Item -LiteralPath (Join-Path $katWorkspace 'src/brave/LICENSE') -Destination (Join-Path $bundle 'LICENSE-MPL-2.0.txt')
 Copy-Item -LiteralPath (Join-Path $katWorkspace 'src/LICENSE') -Destination (Join-Path $bundle 'LICENSE-Chromium.txt')
-foreach ($credits in @((Join-Path $buildRoot 'LICENSE.html'),(Join-Path $katWorkspace 'src/brave/LICENSE.html'))) {
-    if (Test-Path -LiteralPath $credits) { Copy-Item -LiteralPath $credits -Destination (Join-Path $bundle 'ThirdPartyNotices.html'); break }
-}
+Copy-Item -LiteralPath $credits -Destination (Join-Path $bundle 'ThirdPartyNotices.html')
+[IO.File]::WriteAllText((Join-Path $bundle 'SOURCE.txt'),
+    "Kat source: https://github.com/mthanhnguyen/brave-core/tree/$sourceCommit`r`nUpstream: v1.100.59`r`nChromium: 158.0.8127.92`r`n",
+    [Text.UTF8Encoding]::new($false))
 $readme = @'
 Kat — bản Windows thử nghiệm
 
@@ -64,7 +73,7 @@ Bản thử nghiệm này chưa có tự động cập nhật.
 Mã nguồn: https://github.com/mthanhnguyen/brave-core/tree/private/windows-mvp
 '@
 [IO.File]::WriteAllText((Join-Path $bundle 'HUONG-DAN.txt'),$readme,[Text.UTF8Encoding]::new($false))
-$manifest = [ordered]@{ product='Kat'; sourceCommit=(git -C (Join-Path $katWorkspace 'src/brave') rev-parse HEAD);
+$manifest = [ordered]@{ product='Kat'; sourceCommit=$sourceCommit;
     upstreamTag='v1.100.59'; productVersion=$version.ProductVersion; standaloneVerified=$false;
     generatedUtc=[DateTime]::UtcNow.ToString('o'); files=@() }
 $manifest.files = @(Get-ChildItem -LiteralPath $bundle -File -Recurse | ForEach-Object {

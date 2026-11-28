@@ -13,7 +13,7 @@ if ($drive.AvailableFreeSpace -lt 25GB) { throw 'Fewer than 25 GB free before bu
 $options = @('build/commands/scripts/build.ts', 'Static', '-C', 'Kat', '--skip_signing',
     '--gn', 'symbol_level:0', '--gn', 'blink_symbol_level:0', '--gn', 'v8_symbol_level:0',
     '--gn', 'use_thin_lto:false', '--gn', 'enable_updater:false',
-    '--gn', 'concurrent_links:1', '--ninja', 'j:6', '--quiet')
+    '--gn', 'concurrent_links:1', '--gn', 'generate_about_credits:true', '--ninja', 'j:6', '--quiet')
 if ($Stage -eq 'Minimal') {
     $options += @('--gn', 'enable_brave_rewards:false', '--gn', 'enable_brave_wallet:false',
         '--gn', 'enable_brave_news:false', '--gn', 'enable_ai_chat:false',

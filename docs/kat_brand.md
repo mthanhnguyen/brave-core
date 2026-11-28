@@ -17,8 +17,10 @@ Concept đầu được tạo bằng công cụ ImageGen tích hợp, nền tron
 và [prompt](../resources/kat/kat-icon-concept-v1.prompt.txt).
 Concept có màu tím, khuôn mặt mèo sáng và thân cong tạo hình khối gọn.
 Kiểm tra alpha, hình trên nền sáng/tối và độ rõ tại 16/24/32/48/256 px.
-File ICO đa kích thước sẽ được tạo trong chặng tích hợp Windows từ nguồn
-nhận diện đã chốt; PNG concept chưa thay icon trong executable/bộ cài.
+Đã tạo ICO đa kích thước 16/24/32/48/64/128/256 px, nhúng vào launcher Kat.exe
+và thay các icon Windows/product logo tương ứng trong source Brave.
+Launcher đã được xem trên Windows; icon trong engine/taskbar sẽ được đối
+chiếu khi build hoàn tất và kiểm tra GUI bản đóng gói.
 
 Khi tích hợp, kiểm kê icon executable, taskbar, shortcut, bộ cài, trang About,
 tên ứng dụng, AppUserModelID, registry và update channel. Giữ nguyên các ghi

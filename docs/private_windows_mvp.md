@@ -217,6 +217,8 @@ hai user-data-dir; không thêm cờ bỏ sandbox hoặc bỏ kiểm tra chứng
 Giữ nguyên IID của giao diện elevator và cơ chế sandbox từ upstream.
 Các test Windows installer/profile path được cập nhật cùng định danh này;
 build thêm `brave_installer_unittests` để kiểm tra trước đóng gói.
+Cấu hình cuối bật `generate_about_credits=true`; gói bàn giao phải chứa
+trang ghi nhận thành phần đầy đủ và link source theo đúng commit.
 Giữ lại toolchain đã cài, source/lockfile, log kiểm tra và gói Kat; không xóa
 VS/SDK bằng cách xóa thư mục vì chúng có đăng ký với Windows Installer.
 
