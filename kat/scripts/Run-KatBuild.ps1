@@ -1,4 +1,4 @@
-param([ValidateSet('Baseline', 'Minimal')][string]$Stage = 'Baseline')
+param([ValidateSet('Baseline', 'Minimal')][string]$Stage = 'Baseline', [switch]$IncludeInstallerTests)
 $ErrorActionPreference = 'Stop'
 $katWorkspace = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
 . (Join-Path $PSScriptRoot 'Enter-BuildEnv.ps1')
@@ -19,6 +19,7 @@ if ($Stage -eq 'Minimal') {
         '--gn', 'enable_brave_news:false', '--gn', 'enable_ai_chat:false',
         '--gn', 'enable_brave_vpn_v1:false', '--gn', 'enable_brave_vpn_v2:false')
 }
+if ($IncludeInstallerTests) { $options += @('--target', 'brave,brave_installer_unittests') }
 @{ stage = $Stage; command = @('node') + $options; source = $sourceRoot;
     limits = $env:SISO_LIMITS; started = [DateTime]::UtcNow.ToString('o'); freeBytes = $drive.AvailableFreeSpace } |
     ConvertTo-Json -Depth 4 | Set-Content -LiteralPath ($buildLog + '.command.json') -Encoding UTF8

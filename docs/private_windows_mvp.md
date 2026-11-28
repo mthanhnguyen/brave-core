@@ -207,6 +207,16 @@ Sau khi build: dùng danh mục runtime của `chrome.release`, chép sang thư 
 bàn giao riêng trên F; tạm đổi tên toàn bộ `src` (gồm source và output) để
 không thể truy cập đường dẫn build cũ, kiểm tra với PATH tối giản cùng
 profile QA mới. Chỉ dọn trung gian sau khi kiểm tra này và mở GUI thành công.
+QA dùng `puppeteer-core` 25.19.0 đã ghim cùng lockfile trong `kat/qa`, cài bằng
+`npm ci --ignore-scripts` tại `.tools/qa` trước khi ẩn source. Công cụ chỉ
+điều khiển executable Kat đã đóng gói qua pipe, không tải thêm browser.
+Chờ cookie/localStorage/IndexedDB/Cache Storage hoàn tất rồi đóng và mở lại
+hai user-data-dir; không thêm cờ bỏ sandbox hoặc bỏ kiểm tra chứng chỉ.
+Định danh native cho bản non-official dùng company `Kat`, product path
+`Kat-Browser`, app ID `Kat.Browser`; Active Setup/toast/elevator CLSID riêng.
+Giữ nguyên IID của giao diện elevator và cơ chế sandbox từ upstream.
+Các test Windows installer/profile path được cập nhật cùng định danh này;
+build thêm `brave_installer_unittests` để kiểm tra trước đóng gói.
 Giữ lại toolchain đã cài, source/lockfile, log kiểm tra và gói Kat; không xóa
 VS/SDK bằng cách xóa thư mục vì chúng có đăng ký với Windows Installer.
 

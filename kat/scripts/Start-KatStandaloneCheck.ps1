@@ -10,6 +10,7 @@ $signal = Join-Path $logs ("standalone-gui-$runId.json")
 $statePath = Join-Path $logs 'standalone-state.json'
 $proofPath = Join-Path $bundleRoot 'standalone-verification.json'
 $node = Join-Path $katWorkspace '.tools/node-v26.13.1-win-x64/node.exe'
+$qaTools = Join-Path $katWorkspace '.tools/qa'
 $fixture = Join-Path $logs 'verify-browser.mjs'
 $manifestPath = Join-Path $bundleRoot 'build-manifest.json'
 $sourceCommit = git -C (Join-Path $source 'brave') rev-parse HEAD
@@ -34,6 +35,9 @@ foreach ($file in $manifest.files) {
     if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant() -ne $file.sha256) { throw "Bundle changed: $($file.path)" }
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'verify-browser.mjs') -Destination $fixture
+if (-not (Test-Path -LiteralPath (Join-Path $qaTools 'node_modules/puppeteer-core/package.json'))) {
+    throw 'Install the pinned kat/qa package into .tools/qa before standalone verification.'
+}
 $state = @{ phase='starting'; runId=$runId; bundleRoot=$bundleRoot; signalPath=$signal; sourceUnavailable=$false }
 $moved = $false
 try {
@@ -43,7 +47,7 @@ try {
     $state.sourceUnavailable = $true
     $state.phase = 'testing-browser'
     $state | ConvertTo-Json | Set-Content -LiteralPath $statePath -Encoding UTF8
-    & $node $fixture $bundleRoot $logs
+    & $node $fixture $bundleRoot $logs $qaTools
     if ($LASTEXITCODE -ne 0) { throw 'Headless browser storage/independence tests failed.' }
     $state.phase = 'awaiting-gui-check'
     $state.deadlineUtc = [DateTime]::UtcNow.AddMinutes(10).ToString('o')

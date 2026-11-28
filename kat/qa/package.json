@@ -1,0 +1,8 @@
+{
+  "name": "kat-browser-qa",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "puppeteer-core": "25.19.0"
+  }
+}

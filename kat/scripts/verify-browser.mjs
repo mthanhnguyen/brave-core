@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: MPL-2.0
 // Uses only disposable QA profiles. It never opens a personal browser profile.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const [bundleArg, evidenceArg] = process.argv.slice(2);
-if (!bundleArg || !evidenceArg) throw new Error('Usage: node verify-browser.mjs <bundle> <evidence>');
+const [bundleArg, evidenceArg, qaToolsArg] = process.argv.slice(2);
+if (!bundleArg || !evidenceArg || !qaToolsArg) throw new Error('Usage: node verify-browser.mjs <bundle> <evidence> <qa-tools>');
+const { default: puppeteer } = await import(pathToFileURL(path.join(path.resolve(qaToolsArg), 'node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js')).href);
 const bundle = path.resolve(bundleArg);
 const engine = path.join(bundle, 'Application', 'brave.exe');
 await fs.access(engine);
 const evidence = path.join(path.resolve(evidenceArg), 'browser-' + Date.now());
 await fs.mkdir(evidence, { recursive: true });
+process.chdir(bundle);
 const results = [];
 const page = `<!doctype html><meta charset="utf-8"><pre id="result">RUNNING</pre><script>
 (async () => {
@@ -49,34 +51,29 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:' + server.address().port;
 
 async function visit(profile, query, sequence) {
-  const args = ['--headless=new', '--no-first-run', '--no-default-browser-check',
-    '--user-data-dir=' + path.join(evidence, 'profiles', profile),
-    '--dump-dom', '--timeout=15000', '--virtual-time-budget=5000', origin + '/' + query];
-  const env = { ...process.env, PATH: 'C:\\Windows\\System32;C:\\Windows' };
-  delete env.Path;
-  const child = spawn(engine, args, { cwd: bundle, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
-  let stdout = '', stderr = '';
-  child.stdout.on('data', part => { stdout += part; });
-  child.stderr.on('data', part => { stderr += part; });
-  const outcome = await new Promise((resolve, reject) => {
-    let expired = false;
-    const timer = setTimeout(() => {
-      expired = true;
-      // Only the exact test process tree is terminated on timeout.
-      spawn('C:\\Windows\\System32\\taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true });
-    }, 45000);
-    child.once('error', error => { clearTimeout(timer); reject(error); });
-    child.once('close', (code, signal) => { clearTimeout(timer); resolve({ code, signal, expired }); });
-  });
-  await fs.writeFile(path.join(evidence, sequence + '.html'), stdout);
-  await fs.writeFile(path.join(evidence, sequence + '.stderr.txt'), stderr);
-  assert.equal(outcome.expired, false, 'Browser timed out: ' + sequence);
-  assert.equal(outcome.code, 0, 'Browser failed: ' + sequence);
-  const match = stdout.match(/<pre id="result">([^<]*)<\/pre>/);
-  assert.ok(match, 'No test result: ' + sequence);
-  const result = JSON.parse(match[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>'));
-  results.push({ sequence, profile, result });
-  return result;
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== 'PATH'));
+  env.PATH = path.join(process.env.SystemRoot, 'System32') + ';' + process.env.SystemRoot;
+  // Only the CDP pipe and normal headless flags are added: no sandbox or TLS bypass.
+  const args = ['--headless=new', '--remote-debugging-pipe', '--no-first-run',
+    '--no-default-browser-check', '--user-data-dir=' + path.join(evidence, 'profiles', profile), 'about:blank'];
+  const browser = await puppeteer.launch({ executablePath: engine, browser: 'chrome',
+    ignoreDefaultArgs: true, args, pipe: true, env, timeout: 45000,
+    headless: true });
+  try {
+    const actualArgs = browser.process().spawnargs;
+    assert.ok(!actualArgs.some(arg => /no-sandbox|disable-setuid-sandbox|ignore-certificate-errors/.test(arg)));
+    await fs.writeFile(path.join(evidence, sequence + '.command.json'), JSON.stringify(actualArgs, null, 2));
+    const tab = await browser.newPage();
+    await tab.goto(origin + '/' + query, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await tab.waitForFunction(() => {
+      const result = document.querySelector('#result');
+      return result && result.textContent !== 'RUNNING';
+    }, { timeout: 30000 });
+    await fs.writeFile(path.join(evidence, sequence + '.html'), await tab.content());
+    const result = JSON.parse(await tab.$eval('#result', el => el.textContent));
+    results.push({ sequence, profile, result });
+    return result;
+  } finally { await browser.close(); }
 }
 
 function expectLabel(result, expected) {

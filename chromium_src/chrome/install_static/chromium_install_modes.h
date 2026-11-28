@@ -38,7 +38,7 @@ inline constexpr wchar_t kProductPathName[] = L"Brave-Browser";
 #else
 // If you change this, then you also need to change occurrences of this string
 // in mini_installer_constants.cc.
-inline constexpr wchar_t kProductPathName[] = L"Browser";
+inline constexpr wchar_t kProductPathName[] = L"Kat-Browser";
 #endif
 
 // The brand-specific safe browsing client name.
@@ -475,17 +475,17 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
         .pdf_prog_id_description =
             L"Kat PDF Document",  // PDF ProgID description.
         .active_setup_guid =
-            L"{D6527C63-5CDD-4EF3-9299-1504E17CBD18}",  // Active Setup GUID.
-        .toast_activator_clsid = {0xeb41c6e8,
-                                  0xba35,
-                                  0x4c06,
-                                  {0x96, 0xe8, 0x6f, 0x30, 0xf1, 0x8c, 0xa5,
-                                   0x5c}},  // Toast activator CLSID.
-        .elevator_clsid = {0x5693e62d,
-                           0xd6,
-                           0x4421,
-                           {0xaf, 0xe8, 0x58, 0xf3, 0xc9, 0x47, 0x43,
-                            0x6a}},  // Elevator CLSID.
+            L"{B159733F-02D1-4FC7-99CF-F7D83F666C32}",  // Active Setup GUID.
+        .toast_activator_clsid = {0xcad25f93,
+                                  0x9d56,
+                                  0x4f39,
+                                  {0x86, 0x06, 0x6f, 0x57, 0x1f, 0xc3, 0x74,
+                                   0x69}},  // Toast activator CLSID.
+        .elevator_clsid = {0x0c85a576,
+                           0x1cfc,
+                           0x4a44,
+                           {0x94, 0x5e, 0x7e, 0x82, 0xd7, 0x90, 0x98,
+                            0xd1}},  // Elevator CLSID.
         .elevator_iid = {0x17239bf1,
                          0xa1dc,
                          0x4642,

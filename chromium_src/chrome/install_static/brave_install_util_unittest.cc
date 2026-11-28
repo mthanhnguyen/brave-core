@@ -296,14 +296,14 @@ class InstallStaticUtilTest
 #if defined(OFFICIAL_BUILD)
 #if BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
     static constexpr wchar_t kPolicyKey[] =
-        L"Software\\Policies\\BraveSoftware\\Brave-Origin";
+        L"Software\\Policies\\Kat\\Brave-Origin";
 #else
     static constexpr wchar_t kPolicyKey[] =
-        L"Software\\Policies\\BraveSoftware\\Brave-Browser";
+        L"Software\\Policies\\Kat\\Brave-Browser";
 #endif
 #else
     static constexpr wchar_t kPolicyKey[] =
-        L"Software\\Policies\\BraveSoftware\\Brave-Browser-Development";
+        L"Software\\Policies\\Kat\\Kat-Browser";
 #endif
 
     ASSERT_EQ(ERROR_SUCCESS,
@@ -345,26 +345,26 @@ TEST_P(InstallStaticUtilTest, GetChromeInstallSubDirectory) {
   // kInstallModes. Brave Origin uses "Brave-Origin" as the product path name
   // instead of "Brave-Browser" to allow side-by-side installation.
   static constexpr const wchar_t* kInstallDirs[] = {
-      L"BraveSoftware\\Brave-Origin",
-      L"BraveSoftware\\Brave-Origin-Beta",
-      L"BraveSoftware\\Brave-Origin-Dev",
-      L"BraveSoftware\\Brave-Origin-Nightly",
+      L"Kat\\Brave-Origin",
+      L"Kat\\Brave-Origin-Beta",
+      L"Kat\\Brave-Origin-Dev",
+      L"Kat\\Brave-Origin-Nightly",
   };
 #else
   // The directory strings for the brand's install modes; parallel to
   // kInstallModes.
   static constexpr const wchar_t* kInstallDirs[] = {
-      L"BraveSoftware\\Brave-Browser",
-      L"BraveSoftware\\Brave-Browser-Beta",
-      L"BraveSoftware\\Brave-Browser-Dev",
-      L"BraveSoftware\\Brave-Browser-Nightly",
+      L"Kat\\Brave-Browser",
+      L"Kat\\Brave-Browser-Beta",
+      L"Kat\\Brave-Browser-Dev",
+      L"Kat\\Brave-Browser-Nightly",
   };
 #endif  // BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
 #else
   // The directory strings for the brand's install modes; parallel to
   // kInstallModes.
   static constexpr const wchar_t* kInstallDirs[] = {
-      L"BraveSoftware\\Brave-Browser-Development",
+      L"Kat\\Kat-Browser",
   };
 #endif
   static_assert(std::size(kInstallDirs) == NUM_INSTALL_MODES,
@@ -379,26 +379,26 @@ TEST_P(InstallStaticUtilTest, GetRegistryPath) {
   // The registry path strings for the brand's install modes; parallel to
   // kInstallModes. Brave Origin uses "Brave-Origin" as the product path name.
   static constexpr const wchar_t* kRegistryPaths[] = {
-      L"Software\\BraveSoftware\\Brave-Origin",
-      L"Software\\BraveSoftware\\Brave-Origin-Beta",
-      L"Software\\BraveSoftware\\Brave-Origin-Dev",
-      L"Software\\BraveSoftware\\Brave-Origin-Nightly",
+      L"Software\\Kat\\Brave-Origin",
+      L"Software\\Kat\\Brave-Origin-Beta",
+      L"Software\\Kat\\Brave-Origin-Dev",
+      L"Software\\Kat\\Brave-Origin-Nightly",
   };
 #else
   // The registry path strings for the brand's install modes; parallel to
   // kInstallModes.
   static constexpr const wchar_t* kRegistryPaths[] = {
-      L"Software\\BraveSoftware\\Brave-Browser",
-      L"Software\\BraveSoftware\\Brave-Browser-Beta",
-      L"Software\\BraveSoftware\\Brave-Browser-Dev",
-      L"Software\\BraveSoftware\\Brave-Browser-Nightly",
+      L"Software\\Kat\\Brave-Browser",
+      L"Software\\Kat\\Brave-Browser-Beta",
+      L"Software\\Kat\\Brave-Browser-Dev",
+      L"Software\\Kat\\Brave-Browser-Nightly",
   };
 #endif  // BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
 #else
   // The registry path strings for the brand's install modes; parallel to
   // kInstallModes.
   static constexpr const wchar_t* kRegistryPaths[] = {
-      L"Software\\BraveSoftware\\Brave-Browser-Development",
+      L"Software\\Kat\\Kat-Browser",
   };
 #endif
   static_assert(std::size(kRegistryPaths) == NUM_INSTALL_MODES,
@@ -415,26 +415,26 @@ TEST_P(InstallStaticUtilTest, GetUninstallRegistryPath) {
   // name.
   static constexpr const wchar_t* kUninstallRegistryPaths[] = {
       L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"  // (cont'd)
-      L"BraveSoftware Brave-Origin",
+      L"Kat Brave-Origin",
       L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"  // (cont'd)
-      L"BraveSoftware Brave-Origin-Beta",
+      L"Kat Brave-Origin-Beta",
       L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"  // (cont'd)
-      L"BraveSoftware Brave-Origin-Dev",
+      L"Kat Brave-Origin-Dev",
       L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"  // (cont'd)
-      L"BraveSoftware Brave-Origin-Nightly",
+      L"Kat Brave-Origin-Nightly",
   };
 #else
   // The uninstall registry path strings for the brand's install modes; parallel
   // to kInstallModes.
   static constexpr const wchar_t* kUninstallRegistryPaths[] = {
       L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"  // (cont'd)
-      L"BraveSoftware Brave-Browser",
+      L"Kat Brave-Browser",
       L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"  // (cont'd)
-      L"BraveSoftware Brave-Browser-Beta",
+      L"Kat Brave-Browser-Beta",
       L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"  // (cont'd)
-      L"BraveSoftware Brave-Browser-Dev",
+      L"Kat Brave-Browser-Dev",
       L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"  // (cont'd)
-      L"BraveSoftware Brave-Browser-Nightly",
+      L"Kat Brave-Browser-Nightly",
   };
 #endif  // BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
 #else
@@ -442,7 +442,7 @@ TEST_P(InstallStaticUtilTest, GetUninstallRegistryPath) {
   // kInstallModes.
   static constexpr const wchar_t* kUninstallRegistryPaths[] = {
       L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"  // (cont'd)
-      L"BraveSoftware Brave-Browser-Development",
+      L"Kat Kat-Browser",
   };
 #endif
   static_assert(std::size(kUninstallRegistryPaths) == NUM_INSTALL_MODES,
@@ -501,7 +501,7 @@ TEST_P(InstallStaticUtilTest, GetBaseAppId) {
 #else
   // The base app ids for the brand's install modes; parallel to kInstallModes.
   static constexpr const wchar_t* kBaseAppIds[] = {
-      L"BraveDevelopment",
+      L"Kat.Browser",
   };
 #endif
   static_assert(std::size(kBaseAppIds) == NUM_INSTALL_MODES,
@@ -580,16 +580,16 @@ TEST_P(InstallStaticUtilTest, GetToastActivatorClsid) {
   // The toast activator CLSIDs for the brand's install modes; parallel to
   // kInstallModes.
   static constexpr CLSID kToastActivatorClsids[] = {
-      { 0xeb41c6e8,
-        0xba35,
-        0x4c06,
-        { 0x96, 0xe8, 0x6f, 0x30, 0xf1, 0x8c, 0xa5,
-          0x5c } },  // Brave-Browser-Development.
+      { 0xcad25f93,
+        0x9d56,
+        0x4f39,
+        { 0x86, 0x06, 0x6f, 0x57, 0x1f, 0xc3, 0x74,
+          0x69 } },  // Kat-Browser.
   };
 
   // The string representation of the CLSIDs above.
   static constexpr const wchar_t* kToastActivatorClsidsString[] = {
-      L"{EB41C6E8-BA35-4C06-96E8-6F30F18CA55C}"  // Brave-Browser-Development.
+      L"{CAD25F93-9D56-4F39-8606-6F571FC37469}"  // Kat-Browser.
   };
 #endif
   static_assert(std::size(kToastActivatorClsids) == NUM_INSTALL_MODES,
