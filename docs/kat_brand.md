@@ -8,7 +8,7 @@ Biểu tượng mèo cách điệu với tai rõ, hình khối gọn, nét tự 
 Độ rõ khi thu nhỏ ưu tiên hơn chi tiết trang trí. Tham khảo mức độ hoàn thiện
 của các biểu tượng browser động vật; thiết kế một nhận diện riêng cho Kat.
 Không dùng chữ trong icon, không cần nền vuông, tránh râu/nét quá mảnh.
-Chưa chốt màu thương hiệu; màu bản concept để anh Thành xem xét.
+Anh Thành đã chốt icon tím chỉnh từ bản gốc ngày 29/11/2026.
 
 ## Bàn giao và kiểm tra
 
@@ -29,3 +29,20 @@ Một số tên tính năng/dịch vụ và chuỗi phụ của Brave vẫn đư
 Khi tích hợp, kiểm kê icon executable, taskbar, shortcut, bộ cài, trang About,
 tên ứng dụng, AppUserModelID, registry và update channel. Giữ nguyên các ghi
 nhận bản quyền/giấy phép của thành phần upstream.
+
+## Icon đã chốt ngày 29/11/2026
+
+Dùng [icon chỉnh từ bản gốc](../resources/kat/kat-icon-refined-v2.png),
+giữ dáng cuộn và màu tím; mặt bầu, mõm ngắn và có nét râu mèo rõ hơn.
+Các phương án thay hẳn bằng đầu mèo rời không được chọn.
+[Prompt chỉnh sửa](../resources/kat/kat-icon-refined-v2.prompt.txt) lưu cùng nguồn.
+
+`kat/scripts/Export-KatIcons.ps1` xuất ICO 16/24/32/48/64/128/256 px và PNG
+cho main/development, gồm các tài nguyên 100/200% dùng trong browser.
+`Build-KatLauncher.ps1` gọi script này để tránh tạo lại icon từ concept cũ.
+Giữ bản PNG gốc để đối chiếu; không sửa lại bộ nhận diện thành một mascot khác.
+
+Bản duyệt dùng icon 80 px ở màn chọn hồ sơ và 96 px tại tab mới trên desktop.
+Tài nguyên source và launcher QA đã cập nhật; engine/bundle đã bàn giao trước
+đó chưa build lại, vẫn là bản cũ. Đây chưa phải xác nhận icon mới đã xuất hiện
+trong engine native; phải xem GUI lại sau build.
