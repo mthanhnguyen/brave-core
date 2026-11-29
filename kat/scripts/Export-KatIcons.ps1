@@ -3,8 +3,10 @@ $braveRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $iconRoot = Join-Path $braveRoot 'resources/kat'
 $iconOutput = Join-Path $iconRoot 'kat.ico'
 Add-Type -AssemblyName System.Drawing
-# Approved edit of the original mark; keep the original PNG for provenance.
-$source = [Drawing.Bitmap]::new((Join-Path $iconRoot 'kat-icon-refined-v2.png'))
+# Keep earlier PNGs for provenance; the brand file selects the current mark.
+$brand = Get-Content -Raw -LiteralPath (Join-Path $iconRoot 'kat-brand.json') | ConvertFrom-Json
+if ($brand.icon -notmatch '^kat-icon-[a-z0-9-]+\.png$') { throw 'Invalid Kat icon filename.' }
+$source = [Drawing.Bitmap]::new((Join-Path $iconRoot $brand.icon))
 $frames = [Collections.Generic.List[object]]::new()
 try {
     foreach ($size in @(16, 24, 32, 48, 64, 128, 256)) {
@@ -15,7 +17,10 @@ try {
             $graphics.Clear([Drawing.Color]::Transparent)
             $graphics.CompositingMode = [Drawing.Drawing2D.CompositingMode]::SourceCopy
             $graphics.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-            $graphics.DrawImage($source, [Drawing.Rectangle]::new(0, 0, $size, $size))
+            $scale = [Math]::Min($size / $source.Width, $size / $source.Height)
+            $width = [single]($source.Width * $scale)
+            $height = [single]($source.Height * $scale)
+            $graphics.DrawImage($source, [Drawing.RectangleF]::new(($size - $width) / 2, ($size - $height) / 2, $width, $height))
             $bitmap.Save($memory, [Drawing.Imaging.ImageFormat]::Png)
             $frames.Add(@{ Size = $size; Data = $memory.ToArray() })
         } finally { $memory.Dispose(); $graphics.Dispose(); $bitmap.Dispose() }
@@ -58,4 +63,4 @@ foreach ($scale in @(1, 2)) {
 foreach ($name in @('brave.ico', 'brave_development.ico', 'brave_file.ico')) {
     Copy-Item -LiteralPath $iconOutput -Destination (Join-Path $braveRoot "app/theme/brave/win/$name")
 }
-Write-Output 'Kat approved icon exported: seven ICO sizes and release/development PNG resources at 100/200%.'
+Write-Output 'Kat current icon exported: seven ICO sizes and release/development PNG resources at 100/200%.'

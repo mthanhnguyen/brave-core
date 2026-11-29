@@ -2,7 +2,29 @@
 
 Anh Thành chọn tên **Kat** ngày 28/11/2026.
 
-## Định hướng
+## Nhận diện hiện hành
+
+Ngày 29/11/2026 anh Thành chọn hướng số 5: mặt mèo nét đậm, màu đỏ san hô.
+Các bản mèo tím bên dưới được giữ để đối chiếu lịch sử, không còn là hướng
+nhận diện hiện hành.
+
+- Icon: [mèo san hô](../resources/kat/kat-icon-coral-v1.png), má/mõm và lòng
+  tai màu kem sáng, ba râu mỗi bên. Giữ dáng đầu hơi nghiêng và mắt lệch vui.
+- Màu chính `#FF4B3E`, màu kem `#FFF1DF`; các vai trò màu lưu tại
+  [kat-brand.json](../resources/kat/kat-brand.json).
+- Wordmark cùng hình học nét tròn/hơi nghiêng, màu san hô cho nền sáng và
+  san hô nhạt cho nền tối. Không phụ thuộc font cài trên máy.
+- Bản duyệt đã đổi màu nhấn sang san hô; màu nhận diện từng hồ sơ vẫn độc
+  lập với màu thương hiệu. Căn giữa nhóm logo, tìm kiếm và lối tắt được giữ.
+
+Script export đọc icon từ `kat-brand.json`, giữ tỉ lệ ảnh và căn giữa trong
+khung vuông để không kéo méo ảnh nguồn. Launcher QA và các tài nguyên icon
+Windows đã cập nhật; engine và gói browser cũ chưa được build lại.
+
+Hướng này được tạo/chỉnh bằng ImageGen; prompt lưu tại
+[kat-coral-prompts.json](../resources/kat/kat-coral-prompts.json).
+
+## Lịch sử định hướng ban đầu
 
 Biểu tượng mèo cách điệu với tai rõ, hình khối gọn, nét tự tin và thân thiện.
 Độ rõ khi thu nhỏ ưu tiên hơn chi tiết trang trí. Tham khảo mức độ hoàn thiện
@@ -10,7 +32,7 @@ của các biểu tượng browser động vật; thiết kế một nhận di�
 Không dùng chữ trong icon, không cần nền vuông, tránh râu/nét quá mảnh.
 Anh Thành đã chốt icon tím chỉnh từ bản gốc ngày 29/11/2026.
 
-## Bàn giao và kiểm tra
+## Bàn giao và kiểm tra ban đầu
 
 Concept đầu được tạo bằng công cụ ImageGen tích hợp, nền trong suốt.
 Đã lưu [PNG concept v1](../resources/kat/kat-icon-concept-v1.png)
@@ -46,3 +68,20 @@ Bản duyệt dùng icon 80 px ở màn chọn hồ sơ và 96 px tại tab mớ
 Tài nguyên source và launcher QA đã cập nhật; engine/bundle đã bàn giao trước
 đó chưa build lại, vẫn là bản cũ. Đây chưa phải xác nhận icon mới đã xuất hiện
 trong engine native; phải xem GUI lại sau build.
+
+## Các bản thử trước khi chọn hướng số 5
+
+Theo yêu cầu tiếp theo của anh Thành, [icon v3](../resources/kat/kat-icon-round-v3.png)
+giữ mặt mèo/màu tím nhưng làm thân tròn và nối đuôi liền sườn phải, đóng khe
+trong suốt giữa thân và đuôi. Script export từng dùng v3 để xem trước; bản v2
+đã chốt trước đó vẫn được giữ. Các hướng này đã được thay bằng mèo san hô.
+
+Wordmark mới được vẽ thành nét vector tròn, hơi nghiêng, có
+[bản sáng](../resources/kat/kat-wordmark.svg) và
+[bản tối](../resources/kat/kat-wordmark-dark.svg). Cùng một hình học, không phụ
+thuộc font cài trên máy. Hình học này được giữ trong bản duyệt hiện hành;
+màu đã đổi từ tím sang san hô theo yêu cầu khi chọn hướng số 5.
+
+Bản duyệt đã căn giữa nhóm logo/tìm kiếm/lối tắt trong vùng tab mới.
+Kiểm tra tái hiện bản cũ lệch lên 44 px; bản mới qua kiểm tra căn giữa ở
+desktop, 736 px, 320 px và chế độ tối. Engine đã bàn giao chưa thay đổi.

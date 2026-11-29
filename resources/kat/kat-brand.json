@@ -1,0 +1,15 @@
+{
+  "name": "Kat",
+  "direction": "playful-coral-cat",
+  "icon": "kat-icon-coral-v1.png",
+  "primary": "#FF4B3E",
+  "cream": "#FFF1DF",
+  "ink": "#2C2326",
+  "wordmarkLight": "#E44738",
+  "wordmarkDark": "#FF9C8F",
+  "interactiveLight": "#C23C2F",
+  "interactiveDark": "#FF9C8F",
+  "selectedLight": "#FFF0EB",
+  "selectedDark": "#4A2A27",
+  "whiskersPerCheek": 3
+}

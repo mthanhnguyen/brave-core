@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="104" viewBox="0 0 184 104" role="img" aria-labelledby="title">
+  <title id="title">Kat</title>
+  <g transform="translate(8 4) skewX(-6)" fill="none" stroke="#E44738" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 18V78M17 52L55 20M21 49L59 79"/>
+    <path d="M112 47C107 41 102 39 95 39C82 39 75 49 75 62C75 75 82 82 94 82C106 82 113 73 113 61M113 43V79"/>
+    <path d="M146 24V67C146 79 151 85 162 81L171 77M132 43H166"/>
+  </g>
+</svg>
